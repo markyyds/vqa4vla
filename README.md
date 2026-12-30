@@ -3,17 +3,27 @@
 **ICLR 2027** · Mark Zhao\*, Qirui Jiao\*, Ying Shen, Daoyuan Chen, Yaliang Li<br>
 \* Equal contribution
 
-[Project website and interactive demo](https://markyyds.github.io/what-to-teach-before-acting/) · [Paper PDF](https://markyyds.github.io/what-to-teach-before-acting/assets/what-to-teach-before-acting-086d95ad.pdf) · [Dataset attribution](demo/ATTRIBUTION.md)
+[Project website and interactive demo](https://markyyds.github.io/what-to-teach-before-acting/) · [Paper PDF](https://markyyds.github.io/what-to-teach-before-acting/assets/what-to-teach-before-acting-086d95ad.pdf) · [Dataset attribution](docs/ATTRIBUTION.md)
 
 This repository turns robot episodes into visual questions, answers, and reward targets.
 It includes episode demos, annotation operators, and data export for GRPO.
 The full training corpus, model weights, and policy training runs are outside this release.
 
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| [vqa4vla/](vqa4vla/) | DROID and RoboCasa pipelines, annotation operators, shared task representations, and rewards |
+| [scripts/](scripts/) | Episode runners and dataset export and verification commands |
+| [examples/](examples/) | HTML template for the episode gallery |
+| [docs/](docs/) | Setup, annotation methods, training data format, and attribution |
+| [tests/](tests/) | Unit tests for generation, templates, task representations, and rewards |
+
 ## Getting started
 
 Run the commands below from the repository root. Start with RoboCasa for a
 self-contained example that downloads its inputs. For DROID, prepare a raw
-episode and the [operator environment](demo/operators/README.md) first.
+episode and the [operator environment](vqa4vla/operators/README.md) first.
 
 ```bash
 git clone https://github.com/markyyds/vqa4vla.git
@@ -23,20 +33,20 @@ cd vqa4vla
 ## RoboCasa
 
 ```bash
-bash demo/run_robocasa_demo.sh
+bash scripts/run_robocasa.sh
 ```
 
 Downloads one raw episode, replays its simulation states at 720p, extracts scene
 IR, and constructs 40 VQA records covering 39 family interfaces. Questions,
 answers, image overlays, and IR evidence are in the generated `index.html`.
-See [the RoboCasa guide](demo/ROBOCASA.md) for setup and annotation definitions.
+See [the RoboCasa guide](docs/ROBOCASA.md) for setup and annotation definitions.
 
 ## DROID
 
 ```bash
 DROID_RAW=/path/to/droid/episode \
 DEMO_PYTHON=/path/to/annotation-env/bin/python \
-VLM_MODEL=your-served-model bash demo/run_droid_demo.sh
+VLM_MODEL=your-served-model bash scripts/run_droid.sh
 ```
 
 Supply a downloaded DROID episode through `DROID_RAW`. The directory must contain
@@ -44,7 +54,7 @@ three camera MP4s, `metadata.parquet`, and `state.parquet`.
 
 Runs the included object and gripper operators on one episode, then constructs
 29 family examples. Requires SAM3 weights and a running VLM endpoint.
-See [the demo guide](demo/README.md) for configuration and label definitions.
+See [the DROID guide](docs/DROID.md) for configuration and label definitions.
 
 ## RL training data
 
@@ -56,12 +66,12 @@ Run both raw-episode pipelines and export one source-tagged RL dataset:
 ```bash
 DROID_RAW=/path/to/droid/episode \
 DEMO_PYTHON=/path/to/annotation-env/bin/python \
-VLM_MODEL=your-served-model bash demo/run_all_demos.sh
+VLM_MODEL=your-served-model bash scripts/run_all.sh
 ```
 
-The output `demo/output/rl_training/rl_vqa.json` contains RoboCasa and DROID
+The output `output/rl_training/rl_vqa.json` contains RoboCasa and DROID
 records, with packaged images and typed reward targets.
-See [the training guide](demo/TRAINING.md) for the record contract, rewards,
+See [the training guide](docs/TRAINING.md) for the record contract, rewards,
 and annotation methods.
 
 ## IR provenance
@@ -72,7 +82,7 @@ target differs from the IR. Generated datasets include their task IR and model
 annotation traces. Verify the output with:
 
 ```bash
-python3 demo/verify_rl_dataset.py --dataset demo/output/rl_training/rl_vqa.json
+python3 scripts/verify_rl_dataset.py --dataset output/rl_training/rl_vqa.json
 ```
 
 ## Unit tests
@@ -84,7 +94,7 @@ robot episodes or starting a model server.
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-test.txt
-PYTHONPATH=demo python -m unittest discover -s demo/training
+python -m unittest discover -s tests
 ```
 
 ## Citation

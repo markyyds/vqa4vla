@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboCasa VQA examples</title>
+  <style>
+    body { font: 16px system-ui; background: #f4f6f8; color: #172333;
+           max-width: 1300px; margin: 32px auto; padding: 0 24px; }
+    h1 { font-size: 30px; }
+    h2 { font-size: 18px; }
+    input { padding: 12px; width: 96%; margin: 16px 0; }
+    article { padding: 20px; background: white; border-radius: 12px; margin: 20px 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px monospace; }
+    .images { display: flex; gap: 8px; overflow-x: auto; }
+    .picture { position: relative; min-width: 300px; max-width: 600px; flex: 1; }
+    .picture img { width: 100%; display: block; }
+    .picture svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    summary { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>RoboCasa VQA examples</h1>
+  <p>39 families · two 720p views · recorded simulation evidence</p>
+  <label for="search">Filter examples</label>
+  <input id="search" type="search" placeholder="Family or question">
+  <main>{{cards}}</main>
+  <script>
+    const search = document.querySelector('#search');
+    const examples = document.querySelectorAll('article');
+    search.addEventListener('input', () => {
+      const query = search.value.toLowerCase();
+      for (const example of examples) {
+        example.hidden = !example.textContent.toLowerCase().includes(query);
+      }
+    });
+  </script>
+</body>
+</html>
